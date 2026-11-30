@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17483f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<title>سجل الفيش والأسماء</title>
+<style>
+:root{--green:#17483f;--green2:#21675a;--bg:#f3f6f5;--ink:#172522;--muted:#687873;--line:#dce5e1;--white:#fff;--red:#b42318}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+header{background:var(--green);color:white;padding:22px 16px 18px;text-align:center}
+header h1{font-size:23px;margin:0 0 6px}header p{margin:0;color:#d5e7e1;font-size:13px}
+main{max-width:720px;margin:auto;padding:14px 12px 36px}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:13px;box-shadow:0 2px 8px #163c3210}
+h2{font-size:17px;margin:0 0 13px;color:var(--green)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:13px;color:var(--muted);margin:0 0 6px}
+input,textarea,select{width:100%;font:16px Tahoma,Arial,sans-serif;padding:12px;border:1px solid #cbd8d2;border-radius:10px;background:#fff;color:var(--ink);outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--green2);box-shadow:0 0 0 2px #21675a18}
+textarea{min-height:112px;resize:vertical;line-height:1.8}
+.field{margin-bottom:11px}.hint{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.6}
+button{border:0;border-radius:10px;padding:12px 14px;font: bold 14px Tahoma,Arial,sans-serif;cursor:pointer}
+.primary{background:var(--green);color:#fff;width:100%;font-size:16px;padding:14px}
+.secondary{background:#e7f0ec;color:var(--green)}.danger{background:#fff0ef;color:var(--red)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.searchrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.record{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:9px}
+.recordtop{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.pill{font-size:12px;background:#e7f0ec;color:var(--green);padding:5px 8px;border-radius:20px;white-space:nowrap}
+.record strong{font-size:15px}.details{font-size:13px;color:#465650;line-height:1.8;margin-top:8px;white-space:pre-line;overflow-wrap:anywhere}
+.recordbuttons{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}.recordbuttons button{padding:9px 11px}
+.empty{text-align:center;color:var(--muted);padding:18px 5px;font-size:14px}
+.stats{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:13px;margin-top:8px}
+.note{font-size:12px;line-height:1.7;color:var(--muted)}
+@media(max-width:420px){.grid{gap:8px}.panel{padding:13px}.searchrow{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>سجل الفيش والأسماء</h1><p>أرشفة شهرية وسنوية — يعمل محلياً على هذا الهاتف</p></header>
+<main>
+<section class="panel">
+<h2 id="formTitle">إضافة فيشة جديدة</h2>
+<div class="grid">
+<div class="field"><label for="serial">التسلسل الشهري</label><input id="serial" readonly></div>
+<div class="field"><label for="receipt">رقم الفيشة</label><input id="receipt" inputmode="numeric" placeholder="مثلاً 125"></div>
+<div class="field"><label for="amount">المبلغ</label><input id="amount" inputmode="decimal" placeholder="مثلاً 150000"></div>
+<div class="field"><label for="date">التاريخ</label><input id="date" type="date"></div>
+</div>
+<div class="field"><label for="names">الأسماء (كل اسم في سطر مستقل)</label><textarea id="names" placeholder="أحمد علي&#10;محمد حسن&#10;علي حسين"></textarea><div class="hint">يمكن إدخال اسم واحد أو عدة أسماء في الفيشة الواحدة.</div></div>
+<button class="primary" id="saveBtn">حفظ السجل</button>
+<div class="actions"><button class="secondary" id="clearBtn">تفريغ الخانات</button><button class="secondary" id="copyFieldsBtn">نسخ بيانات السجل</button></div>
+</section>
+
+<section class="panel">
+<h2>البحث والأرشيف</h2>
+<div class="field"><label for="search">ابحث بالاسم أو رقم الفيشة أو المبلغ</label><input id="search" placeholder="اكتب كلمة البحث..."></div>
+<div class="searchrow">
+<div><label for="yearFilter">السنة</label><select id="yearFilter"><option value="">كل السنوات</option></select></div>
+<div><label for="monthFilter">الشهر</label><select id="monthFilter"><option value="">كل الأشهر</option><option value="01">كانون الثاني</option><option value="02">شباط</option><option value="03">آذار</option><option value="04">نيسان</option><option value="05">أيار</option><option value="06">حزيران</option><option value="07">تموز</option><option value="08">آب</option><option value="09">أيلول</option><option value="10">تشرين الأول</option><option value="11">تشرين الثاني</option><option value="12">كانون الأول</option></select></div>
+</div>
+<div class="stats"><span id="count">عدد السجلات: 0</span><span id="sum">مجموع المبالغ: 0</span></div>
+<div id="records"></div>
+</section>
+
+<section class="panel">
+<h2>التصدير والنسخ الاحتياطي</h2>
+<div class="actions">
+<button class="secondary" id="excelBtn">تصدير Excel (CSV)</button>
+<button class="secondary" id="backupBtn">حفظ نسخة احتياطية</button>
+<button class="secondary" id="restoreBtn">استعادة نسخة احتياطية</button>
+<button class="danger" id="deleteAllBtn">حذف جميع السجلات</button>
+</div>
+<input id="restoreFile" type="file" accept=".json,application/json" hidden>
+<p class="note">تنبيه مهم: البيانات محفوظة داخل بيانات المتصفح على هذا الهاتف. لا تمسح بيانات المتصفح أو التطبيق قبل حفظ نسخة احتياطية. احفظ نسخة احتياطية دورياً وانقلها إلى مكان آمن.</p>
+</section>
+</main>
+<script>
+const KEY='anis_receipt_register_v1';
+let rows=load(), editingId=null;
+const $=id=>document.getElementById(id);
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(rows))}
+function today(){let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function nextSerial(date,ignoreId=null){let prefix=date.slice(0,7);let nums=rows.filter(r=>r.date&&r.date.slice(0,7)===prefix&&r.id!==ignoreId).map(r=>Number(r.serial)||0);return String(Math.max(0,...nums)+1).padStart(3,'0')}
+function setSerial(){let d=$('date').value||today();$('serial').value=editingId?(rows.find(r=>r.id===editingId)?.serial||nextSerial(d,editingId)):nextSerial(d)}
+function clearForm(){editingId=null;$('formTitle').textContent='إضافة فيشة جديدة';$('saveBtn').textContent='حفظ السجل';$('receipt').value='';$('amount').value='';$('names').value='';$('date').value=today();setSerial()}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fmt(n){return Number(n||0).toLocaleString('en-US')}
+function render(){
+ const q=$('search').value.trim().toLowerCase(), yf=$('yearFilter').value,mf=$('monthFilter').value;
+ const years=[...new Set(rows.map(r=>r.date?.slice(0,4)).filter(Boolean))].sort().reverse();
+ const old=$('yearFilter').value;
+ $('yearFilter').innerHTML='<option value="">كل السنوات</option>'+years.map(y=>`<option value="${y}">${y}</option>`).join('');
+ if(years.includes(old))$('yearFilter').value=old;
+ let list=rows.filter(r=>{
+  let hay=[r.serial,r.receipt,r.amount,r.date,(r.names||[]).join(' ')].join(' ').toLowerCase();
+  return (!q||hay.includes(q))&&(!$('yearFilter').value||r.date.startsWith($('yearFilter').value))&&(!$('monthFilter').value||r.date.slice(5,7)===$('monthFilter').value);
+ }).sort((a,b)=>b.date.localeCompare(a.date)||Number(b.serial)-Number(a.serial));
+ $('count').textContent='عدد السجلات: '+list.length;
+ $('sum').textContent='مجموع المبالغ: '+fmt(list.reduce((s,r)=>s+Number(r.amount||0),0));
+ $('records').innerHTML=list.length?list.map(r=>`<article class="record">
+ <div class="recordtop"><strong>تسلسل ${escapeHtml(r.serial)} — فيشة ${escapeHtml(r.receipt)}</strong><span class="pill">${escapeHtml(r.date)}</span></div>
+ <div class="details">المبلغ: ${escapeHtml(fmt(r.amount))}\nالأسماء:\n${escapeHtml((r.names||[]).join('\n'))}</div>
+ <div class="recordbuttons"><button class="secondary" onclick="editRow('${r.id}')">تعديل</button><button class="secondary" onclick="copyRow('${r.id}')">نسخ</button><button class="danger" onclick="deleteRow('${r.id}')">حذف</button></div>
+ </article>`).join(''):'<div class="empty">لا توجد سجلات مطابقة.</div>';
+}
+function save(){
+ let date=$('date').value,receipt=$('receipt').value.trim(),amount=$('amount').value.trim(),names=$('names').value.split(/\n/).map(x=>x.trim()).filter(Boolean);
+ if(!date||!receipt||!amount||!names.length){alert('يرجى إدخال رقم الفيشة والمبلغ والتاريخ واسم واحد على الأقل.');return}
+ let rec={id:editingId||('r'+Date.now()+Math.random().toString(16).slice(2)),serial:editingId?(rows.find(r=>r.id===editingId)?.serial||nextSerial(date,editingId)):nextSerial(date),receipt,amount,date,names};
+ if(editingId){let i=rows.findIndex(r=>r.id===editingId);if(i>=0)rows[i]=rec}else rows.push(rec);
+ persist();clearForm();render();alert('تم حفظ السجل.');
+}
+function editRow(id){let r=rows.find(x=>x.id===id);if(!r)return;editingId=id;$('formTitle').textContent='تعديل سجل';$('saveBtn').textContent='حفظ التعديلات';$('serial').value=r.serial;$('receipt').value=r.receipt;$('amount').value=r.amount;$('date').value=r.date;$('names').value=r.names.join('\n');window.scrollTo({top:0,behavior:'smooth'})}
+function deleteRow(id){if(!confirm('هل تريد حذف هذا السجل؟'))return;rows=rows.filter(r=>r.id!==id);persist();render();if(editingId===id)clearForm()}
+function rowText(r){return `التسلسل: ${r.serial}\nرقم الفيشة: ${r.receipt}\nالمبلغ: ${r.amount}\nالتاريخ: ${r.date}\nالأسماء:\n${r.names.join('\n')}`}
+async function copyRow(id){let r=rows.find(x=>x.id===id);if(!r)return;copyText(rowText(r))}
+async function copyText(t){try{await navigator.clipboard.writeText(t);alert('تم النسخ.')}catch(e){let a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();alert('تم النسخ إذا سمح المتصفح بذلك.')}}
+function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}
+function exportCSV(){let data=[['التسلسل','رقم الفيشة','المبلغ','التاريخ','الأسماء'],...rows.map(r=>[r.serial,r.receipt,r.amount,r.date,r.names.join(' | ')])];let csv='\ufeff'+data.map(a=>a.map(csvCell).join(',')).join('\r\n');download(new Blob([csv],{type:'text/csv;charset=utf-8'}),'سجل-الفيش.csv')}
+function backup(){download(new Blob([JSON.stringify({app:'سجل الفيش والأسماء',version:1,exportedAt:new Date().toISOString(),records:rows},null,2)],{type:'application/json'}),'نسخة-احتياطية-للفيش.json')}
+function download(blob,name){let u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500)}
+$('saveBtn').addEventListener('click',save);$('clearBtn').addEventListener('click',clearForm);$('date').addEventListener('change',setSerial);
+$('copyFieldsBtn').addEventListener('click',()=>copyText(`التسلسل: ${$('serial').value}\nرقم الفيشة: ${$('receipt').value}\nالمبلغ: ${$('amount').value}\nالتاريخ: ${$('date').value}\nالأسماء:\n${$('names').value}`));
+$('search').addEventListener('input',render);$('yearFilter').addEventListener('change',render);$('monthFilter').addEventListener('change',render);
+$('excelBtn').addEventListener('click',exportCSV);$('backupBtn').addEventListener('click',backup);
+$('restoreBtn').addEventListener('click',()=>$('restoreFile').click());
+$('restoreFile').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;try{let obj=JSON.parse(await f.text()),data=Array.isArray(obj)?obj:obj.records;if(!Array.isArray(data))throw Error();if(!confirm('ستتم إضافة سجلات النسخة إلى السجلات الحالية. هل تتابع؟'))return;let ids=new Set(rows.map(r=>r.id));data.forEach(r=>{if(!ids.has(r.id)){if(!r.id)r.id='r'+Date.now()+Math.random();rows.push(r)}});persist();render();alert('تمت استعادة السجلات.')}catch(err){alert('الملف غير صالح أو لا يحتوي على نسخة مناسبة.')}e.target.value=''});
+$('deleteAllBtn').addEventListener('click',()=>{if(confirm('تحذير: هل أنت متأكد من حذف جميع السجلات؟ احفظ نسخة احتياطية أولاً.')){if(confirm('تأكيد أخير: حذف نهائي من هذا الهاتف؟')){rows=[];persist();render();clearForm()}}});
+clearForm();render();
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
